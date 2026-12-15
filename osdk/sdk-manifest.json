@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-isco-421-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiCloudItonamiIsco4211",
+  "ontologySha256": "3d921b720a229b998babfc0465f75aeac87f088824b52f15d1d4f202afa7dda8",
+  "ontologyMetadataSha256": "34b90ce827be26dcad4b69aadc13d87ce37ce1e2d193c072212ea8e7acacca5e",
+  "sdkTreeSha256": "3febe888bd87eebe31578e2dc97b40eebb20ae6974ca779f9d4d4f3cf05a9e23",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "f86c0bd35f50c24b5e618c56046f9aa477b9d86b9840939478a9144de71ba5b7"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "8bce180e42aebfd44be0a2f22ccb1cc2c37a09394a58106f3967584a4d9570a2"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "fc5d85a339b0709477ae2a599ac4fd0c1f866d6f5601855a63c01c09986f1f31"
+    },
+    {
+      "path": "sdk/ontology/actions/activateTellerWindow.ts",
+      "sha256": "9157a3fd29e08c68bc07aacce62e7d5cf87bee807afb3b6484f6b2619e8b14d0"
+    },
+    {
+      "path": "sdk/ontology/actions/fileTransactionSlip.ts",
+      "sha256": "146e7eab2b808181641a9f253b021565e0dbf528261d1729c9b774a7a2e3cf0e"
+    },
+    {
+      "path": "sdk/ontology/actions/gateTellerAction.ts",
+      "sha256": "da009fe80b827a74799c0ff9449d3e9e9a9499e9096fb1246b122d8dc4e12099"
+    },
+    {
+      "path": "sdk/ontology/actions/reconcileCashDrawer.ts",
+      "sha256": "3edbae4d371ad02626adabfec45af6bf8e75fdfd60464d86b867647b7b930d42"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyCustomerIdentity.ts",
+      "sha256": "697127031301cf2df8da2cdc67155f992b90fecf4415295b134cbff940cecf26"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "1a89558f5e9240837ebd06debe5a54e8b9bdc75c63407e62981ef18f37852311"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "30c76654e11e4bd2f5f57d8f9f410c40321e62b367517e708b4db72858567540"
+    },
+    {
+      "path": "sdk/ontology/objects/CashDrawer.ts",
+      "sha256": "0bde6b5085758121bc29ce61d691a543815dce34e21a0ac4056fd2a2f8b0be48"
+    },
+    {
+      "path": "sdk/ontology/objects/IdentityVerificationRecord.ts",
+      "sha256": "7701fa89ed12bbf22ff89a2a1e662b05bb3602b3d148205ba15b4fc3567bc937"
+    },
+    {
+      "path": "sdk/ontology/objects/TellerActor.ts",
+      "sha256": "8e004519a20ff3d459a174d1d78876f3dc8faca1313bcb05c133544ea9d69b13"
+    },
+    {
+      "path": "sdk/ontology/objects/TellerServicesGovernor.ts",
+      "sha256": "ef0634717d1d11b4f81ba3c5e19a9ac6bff8fdec044b8dc4aff21bc50e7d5f9a"
+    },
+    {
+      "path": "sdk/ontology/objects/TellerWindow.ts",
+      "sha256": "bd467691b602388daba135a2673ab3d7096fddce37686d3332f1162b908e133e"
+    },
+    {
+      "path": "sdk/ontology/objects/TransactionSlip.ts",
+      "sha256": "3c794a4f3e8dae04fffcaf6185799cde632edf21589abb2c74aaf2b01ea22adb"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
