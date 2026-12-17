@@ -1,7 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
   defineLink,
   defineObject,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -29,284 +34,327 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-// Governance shell: west-manifest gov/DomainGovernedArtifact from ./governance-core.mts (codex:awai-network-oac-wave4),
-// instead of a per-repository copy.
-import {
-  domainGovernedArtifact,
-  governedInterfaceMapping,
-  sptEgressPermitted,
-  sptExecutionMode,
-  sptGovernanceStatus,
-  sptValidationDigest,
-} from "./governance-core.mts";
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
+  apiName: "validationDigest",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptExecutionMode = importSharedPropertyType({
+  apiName: "executionMode",
+  packageName: "gov",
+  typeHint: "string",
+});
+export const sptEgressPermitted = importSharedPropertyType({
+  apiName: "egressPermitted",
+  packageName: "gov",
+  typeHint: "boolean",
+});
+export const sptGovernanceStatus = importSharedPropertyType({
+  apiName: "governanceStatus",
+  packageName: "gov",
+  typeHint: "string",
+});
 
-export { domainGovernedArtifact, sptEgressPermitted, sptExecutionMode, sptGovernanceStatus, sptValidationDigest };
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
+  },
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-const interfaceMapping = governedInterfaceMapping;
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
 
-export const objTellerWindow = defineObject({
-  apiName: "TellerWindow",
-  displayName: "Teller Window",
-  pluralDisplayName: "Teller Windows",
-  description: "A physical or virtual teller station where customer-facing banking transactions are conducted.",
-  primaryKeyPropertyApiName: "windowId",
-  titlePropertyApiName: "windowId",
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.BunruiTaikeiScheme",
+  displayName: "Bunrui Taikei Scheme",
+  pluralDisplayName: "Bunrui Taikei Schemes",
+  primaryKeyPropertyApiName: "schemeId",
+  titlePropertyApiName: "schemeId",
+  properties: [
+    { apiName: "schemeId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+const interfaceMapping = [
+  {
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
+    propertyMapping: [
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
+    ],
+  },
+];
+
+export const objIsco4211SchemeEntry = defineObject({
+  apiName: "Isco4211SchemeEntry",
+  displayName: "ISCO-4211 Scheme Entry",
+  pluralDisplayName: "ISCO-4211 Scheme Entrys",
+  description: "Confirmed canonical scheme entry aligned to oac.BunruiTaikeiScheme (ISCO-4211).",
+  primaryKeyPropertyApiName: "schemeEntryId",
+  titlePropertyApiName: "schemeEntryId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    windowId: str(),
-    stationLabel: str(),
-    isActive: bool(),
-    lastCalibratedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    schemeCode: str(),
+    canonicalParentScheme: str(),
+    codebookDigest: str(),
+    revisionLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objCashDrawer = defineObject({
-  apiName: "CashDrawer",
-  displayName: "Cash Drawer",
-  pluralDisplayName: "Cash Drawers",
-  description: "A physical cash-drawer unit associated with a teller window, managed by the document-handling robot.",
-  primaryKeyPropertyApiName: "drawerId",
-  titlePropertyApiName: "drawerId",
+export const objIsco4211ConceptNode = defineObject({
+  apiName: "Isco4211ConceptNode",
+  displayName: "ISCO-4211 Concept Node",
+  pluralDisplayName: "ISCO-4211 Concept Nodes",
+  description: "Deterministic classification node implementing oac.ShokugyoGyoseiBunrui.",
+  primaryKeyPropertyApiName: "conceptNodeId",
+  titlePropertyApiName: "conceptNodeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    drawerId: str(),
-    balanceAmount: dbl(),
-    reconciliationStatus: str(),
-    lastReconciledAt: ts(),
-    windowId: str(),
-    actorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    conceptNodeId: str(),
+    classificationCode: str(),
+    canonicalLabel: str(),
+    hierarchyDepth: int(),
+    parentConceptCode: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objTransactionSlip = defineObject({
-  apiName: "TransactionSlip",
-  displayName: "Transaction Slip",
-  pluralDisplayName: "Transaction Slips",
-  description: "A physical or digital record of a single banking transaction filed by the document-handling robot.",
-  primaryKeyPropertyApiName: "slipId",
-  titlePropertyApiName: "slipId",
+export const objIsco4211CrosswalkEdge = defineObject({
+  apiName: "Isco4211CrosswalkEdge",
+  displayName: "ISCO-4211 Crosswalk Edge",
+  pluralDisplayName: "ISCO-4211 Crosswalk Edges",
+  description: "Deterministic typed crosswalk link connecting ISCO-4211 concepts to external registries.",
+  primaryKeyPropertyApiName: "crosswalkEdgeId",
+  titlePropertyApiName: "crosswalkEdgeId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    slipId: str(),
-    transactionType: str(),
-    amount: dbl(),
-    filedAt: ts(),
-    windowId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    crosswalkEdgeId: str(),
+    targetSchemeCode: str(),
+    targetConceptCode: str(),
+    mappingRelation: str(),
+    conceptNodeId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const objTellerActor = defineObject({
-  apiName: "TellerActor",
-  displayName: "Teller Actor",
-  pluralDisplayName: "Teller Actors",
-  description: "An autonomous actor that proposes teller actions and routes them through the governor gate.",
-  primaryKeyPropertyApiName: "actorId",
-  titlePropertyApiName: "actorId",
+export const objIsco4211Receipt = defineObject({
+  apiName: "Isco4211Receipt",
+  displayName: "ISCO-4211 Yataverse Receipt",
+  pluralDisplayName: "ISCO-4211 Yataverse Receipts",
+  description: "Content-addressed CARv2 / B2 persistence receipt for ISCO-4211.",
+  primaryKeyPropertyApiName: "receiptId",
+  titlePropertyApiName: "receiptId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    actorId: str(),
-    actorState: str(),
-    proposedActionCount: int(),
-    lastHeartbeatAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objTellerServicesGovernor = defineObject({
-  apiName: "TellerServicesGovernor",
-  displayName: "Teller Services Governor",
-  pluralDisplayName: "Teller Services Governors",
-  description: "An independent governance layer that gates high-risk or safety-critical teller actions before execution.",
-  primaryKeyPropertyApiName: "governorId",
-  titlePropertyApiName: "governorId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    governorId: str(),
-    gatePolicy: str(),
-    humanApprovalRequired: bool(),
-    lastPolicyUpdateAt: ts(),
-    actorId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIdentityVerificationRecord = defineObject({
-  apiName: "IdentityVerificationRecord",
-  displayName: "Identity Verification Record",
-  pluralDisplayName: "Identity Verification Records",
-  description: "A record of customer identity verification performed during a teller interaction.",
-  primaryKeyPropertyApiName: "verificationId",
-  titlePropertyApiName: "verificationId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    verificationId: str(),
-    method: str(),
-    isVerified: bool(),
+    receiptId: str(),
+    rootCid: str(),
+    storageBackend: str(),
     verifiedAt: ts(),
-    slipId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    schemeEntryId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkWindowHasCashDrawer = defineLink({
-  apiName: "windowHasCashDrawer",
+export const linkSchemeToConceptNodes = defineLink({
+  apiName: "schemeToConceptNodes",
   one: {
-    object: objTellerWindow,
+    object: objIsco4211SchemeEntry,
     metadata: {
-      apiName: "cashDrawers",
-      displayName: "cashDrawers",
-      pluralDisplayName: "cashDrawers",
+      apiName: "conceptNodes",
+      displayName: "conceptNodes",
+      pluralDisplayName: "conceptNodes",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCashDrawer,
+    object: objIsco4211ConceptNode,
     metadata: {
-      apiName: "tellerWindow",
-      displayName: "tellerWindow",
-      pluralDisplayName: "tellerWindow",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "windowId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkWindowHostsTransactionSlips = defineLink({
-  apiName: "windowHostsTransactionSlips",
+export const linkConceptToCrosswalkEdges = defineLink({
+  apiName: "conceptToCrosswalkEdges",
   one: {
-    object: objTellerWindow,
+    object: objIsco4211ConceptNode,
     metadata: {
-      apiName: "transactionSlips",
-      displayName: "transactionSlips",
-      pluralDisplayName: "transactionSlips",
+      apiName: "crosswalkEdges",
+      displayName: "crosswalkEdges",
+      pluralDisplayName: "crosswalkEdges",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTransactionSlip,
+    object: objIsco4211CrosswalkEdge,
     metadata: {
-      apiName: "tellerWindow",
-      displayName: "tellerWindow",
-      pluralDisplayName: "tellerWindow",
+      apiName: "sourceConcept",
+      displayName: "sourceConcept",
+      pluralDisplayName: "sourceConcept",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "windowId",
+  manyForeignKeyProperty: "conceptNodeId",
 });
 
-export const linkTellerActorProposesToGovernor = defineLink({
-  apiName: "tellerActorProposesToGovernor",
+export const linkSchemeToReceipts = defineLink({
+  apiName: "schemeToReceipts",
   one: {
-    object: objTellerActor,
+    object: objIsco4211SchemeEntry,
     metadata: {
-      apiName: "governorGates",
-      displayName: "governorGates",
-      pluralDisplayName: "governorGates",
+      apiName: "persistenceReceipts",
+      displayName: "persistenceReceipts",
+      pluralDisplayName: "persistenceReceipts",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objTellerServicesGovernor,
+    object: objIsco4211Receipt,
     metadata: {
-      apiName: "proposingActors",
-      displayName: "proposingActors",
-      pluralDisplayName: "proposingActors",
+      apiName: "schemeEntry",
+      displayName: "schemeEntry",
+      pluralDisplayName: "schemeEntry",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "actorId",
+  manyForeignKeyProperty: "schemeEntryId",
 });
 
-export const linkTransactionSlipRequiresVerification = defineLink({
-  apiName: "transactionSlipRequiresVerification",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "isco4211ToRepositoryAnchor",
   one: {
-    object: objTransactionSlip,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "verificationRecords",
-      displayName: "verificationRecords",
-      pluralDisplayName: "verificationRecords",
+      apiName: "isco4211GovernedRecords",
+      displayName: "isco4211GovernedRecords",
+      pluralDisplayName: "isco4211GovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIdentityVerificationRecord,
+    object: objIsco4211SchemeEntry,
     metadata: {
-      apiName: "transactionSlip",
-      displayName: "transactionSlip",
-      pluralDisplayName: "transactionSlip",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "slipId",
+  manyForeignKeyProperty: "repositoryAnchorId",
 });
 
-export const linkCashDrawerReconciledByActor = defineLink({
-  apiName: "cashDrawerReconciledByActor",
+export const linkToCanonicalParent = defineLink({
+  apiName: "isco4211ToCanonicalParent",
   one: {
-    object: objTellerActor,
+    object: extCanonicalParent as unknown as ObjectType,
     metadata: {
-      apiName: "reconciledDrawers",
-      displayName: "reconciledDrawers",
-      pluralDisplayName: "reconciledDrawers",
+      apiName: "isco4211SchemeItems",
+      displayName: "isco4211SchemeItems",
+      pluralDisplayName: "isco4211SchemeItems",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objCashDrawer,
+    object: objIsco4211SchemeEntry,
     metadata: {
-      apiName: "reconcilingActor",
-      displayName: "reconcilingActor",
-      pluralDisplayName: "reconcilingActor",
+      apiName: "canonicalScheme",
+      displayName: "canonicalScheme",
+      pluralDisplayName: "canonicalScheme",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "actorId",
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
-export const actionReconcileCashDrawer = defineCreateObjectAction({
-  objectType: objCashDrawer,
-  apiName: "reconcile-cash-drawer",
-  displayName: "Reconcile Cash Drawer",
-  description: "Trigger the document-handling robot to perform a full cash-drawer reconciliation cycle.",
+export const actionConfirmTaxonomyScheme = defineCreateObjectAction({
+  objectType: objIsco4211SchemeEntry,
+  apiName: "confirm-taxonomy-scheme",
+  displayName: "Confirm Taxonomy Scheme",
+  description: "Confirm ISCO-4211 scheme linkage to itonami .kotoba with VALIDATE_ONLY dry-run.",
   status: "active",
   parameterConfiguration: {
-    drawerId: reqStr(),
-    balanceAmount: reqDbl(),
-    reconciliationStatus: reqStr(),
-    lastReconciledAt: reqTs(),
+    schemeEntryId: reqStr(),
+    schemeCode: reqStr(),
+    canonicalParentScheme: reqStr(),
+    codebookDigest: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -315,17 +363,17 @@ export const actionReconcileCashDrawer = defineCreateObjectAction({
   },
 });
 
-export const actionGateTellerAction = defineCreateObjectAction({
-  objectType: objTellerServicesGovernor,
-  apiName: "gate-teller-action",
-  displayName: "Gate Teller Action",
-  description: "Submit a proposed teller action to the governor for approval or denial based on risk policy.",
+export const actionRegisterConceptNode = defineCreateObjectAction({
+  objectType: objIsco4211ConceptNode,
+  apiName: "register-concept-node",
+  displayName: "Register Concept Node",
+  description: "Deterministically register a ISCO-4211 concept node from the official codebook.",
   status: "active",
   parameterConfiguration: {
-    governorId: reqStr(),
-    gatePolicy: reqStr(),
-    humanApprovalRequired: reqBool(),
-    lastPolicyUpdateAt: reqTs(),
+    conceptNodeId: reqStr(),
+    classificationCode: reqStr(),
+    canonicalLabel: reqStr(),
+    hierarchyDepth: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -334,55 +382,17 @@ export const actionGateTellerAction = defineCreateObjectAction({
   },
 });
 
-export const actionFileTransactionSlip = defineCreateObjectAction({
-  objectType: objTransactionSlip,
-  apiName: "file-transaction-slip",
-  displayName: "File Transaction Slip",
-  description: "File a completed transaction slip into the teller window's record set.",
+export const actionRecordCrosswalkEdge = defineCreateObjectAction({
+  objectType: objIsco4211CrosswalkEdge,
+  apiName: "record-crosswalk-edge",
+  displayName: "Record Crosswalk Edge",
+  description: "Record a verified crosswalk edge from ISCO-4211.",
   status: "active",
   parameterConfiguration: {
-    slipId: reqStr(),
-    transactionType: reqStr(),
-    amount: reqDbl(),
-    filedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionVerifyCustomerIdentity = defineCreateObjectAction({
-  objectType: objIdentityVerificationRecord,
-  apiName: "verify-customer-identity",
-  displayName: "Verify Customer Identity",
-  description: "Initiate and record a customer identity verification during a teller interaction.",
-  status: "active",
-  parameterConfiguration: {
-    verificationId: reqStr(),
-    method: reqStr(),
-    isVerified: reqBool(),
-    verifiedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionActivateTellerWindow = defineCreateObjectAction({
-  objectType: objTellerWindow,
-  apiName: "activate-teller-window",
-  displayName: "Activate Teller Window",
-  description: "Bring a teller window online and associate it with the active document-handling robot.",
-  status: "active",
-  parameterConfiguration: {
-    windowId: reqStr(),
-    stationLabel: reqStr(),
-    isActive: reqBool(),
-    lastCalibratedAt: reqTs(),
+    crosswalkEdgeId: reqStr(),
+    targetSchemeCode: reqStr(),
+    targetConceptCode: reqStr(),
+    mappingRelation: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
