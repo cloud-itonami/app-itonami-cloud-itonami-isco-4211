@@ -1,5 +1,3 @@
-export { activateTellerWindow } from './actions/activateTellerWindow.js';
-export { fileTransactionSlip } from './actions/fileTransactionSlip.js';
-export { gateTellerAction } from './actions/gateTellerAction.js';
-export { reconcileCashDrawer } from './actions/reconcileCashDrawer.js';
-export { verifyCustomerIdentity } from './actions/verifyCustomerIdentity.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';

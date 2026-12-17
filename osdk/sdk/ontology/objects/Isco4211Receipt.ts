@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { TransactionSlip } from './TransactionSlip.js';
+import type { Isco4211SchemeEntry } from './Isco4211SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,25 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace IdentityVerificationRecord {
+export namespace Isco4211Receipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
-    | 'method'
-    | 'slipId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationId'
     | 'verifiedAt';
 
   export interface Links {
-    readonly transactionSlip: $SingleLinkAccessor<TransactionSlip>;
+    readonly schemeEntry: $SingleLinkAccessor<Isco4211SchemeEntry>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,21 +70,39 @@ export namespace IdentityVerificationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Method'
+     *   display name: 'ReceiptId'
      */
-    readonly method: $PropType['string'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'SlipId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly slipId: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -91,47 +118,41 @@ export namespace IdentityVerificationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'VerificationId'
-     */
-    readonly verificationId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'VerifiedAt'
      */
     readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<IdentityVerificationRecord, IdentityVerificationRecord.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Isco4211Receipt, Isco4211Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof IdentityVerificationRecord.Props = keyof IdentityVerificationRecord.Props,
-  > = $Osdk.Instance<IdentityVerificationRecord, OPTIONS, K>;
+    K extends keyof Isco4211Receipt.Props = keyof Isco4211Receipt.Props,
+  > = $Osdk.Instance<Isco4211Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof IdentityVerificationRecord.Props = keyof IdentityVerificationRecord.Props,
+    K extends keyof Isco4211Receipt.Props = keyof Isco4211Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface IdentityVerificationRecord extends $ObjectTypeDefinition {
+export interface Isco4211Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'IdentityVerificationRecord';
-  primaryKeyApiName: 'verificationId';
+  apiName: 'Isco4211Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: IdentityVerificationRecord.ObjectSet;
-    props: IdentityVerificationRecord.Props;
-    linksType: IdentityVerificationRecord.Links;
-    strictProps: IdentityVerificationRecord.StrictProps;
-    requiredProps: 'verificationId';
-    apiName: 'IdentityVerificationRecord';
-    description: 'A record of customer identity verification performed during a teller interaction.';
-    displayName: 'Identity Verification Record';
+    objectSet: Isco4211Receipt.ObjectSet;
+    props: Isco4211Receipt.Props;
+    linksType: Isco4211Receipt.Links;
+    strictProps: Isco4211Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Isco4211Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISCO-4211.';
+    displayName: 'ISCO-4211 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +160,24 @@ export interface IdentityVerificationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      transactionSlip: $ObjectMetadata.Link<TransactionSlip, false>;
+      schemeEntry: $ObjectMetadata.Link<Isco4211SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'verificationId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,21 +205,39 @@ export interface IdentityVerificationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Method'
+       *   display name: 'ReceiptId'
        */
-      method: $PropertyDef<'string', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SlipId'
+       *   display name: 'RepositoryAnchorId'
        */
-      slipId: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,31 +253,25 @@ export interface IdentityVerificationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'VerificationId'
-       */
-      verificationId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'VerifiedAt'
        */
       verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.IdentityVerificationRecord';
+    rid: 'ri.Isco4211Receipt';
     status: 'ACTIVE';
-    titleProperty: 'verificationId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const IdentityVerificationRecord = {
+export const Isco4211Receipt = {
   type: 'object',
-  apiName: 'IdentityVerificationRecord',
+  apiName: 'Isco4211Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'verificationId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.IdentityVerificationRecord',
+    rid: 'ri.Isco4211Receipt',
   },
-} satisfies IdentityVerificationRecord & { internalDoNotUseMetadata: { rid: string } } as IdentityVerificationRecord;
+} satisfies Isco4211Receipt & { internalDoNotUseMetadata: { rid: string } } as Isco4211Receipt;
